@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Navbar } from "@/components/navbar";
 
 const agents = [
@@ -21,7 +22,7 @@ const useCases = [
   { title: "Product & engineering", body: "Reduce busywork around documentation, triage and delivery.", icon: "⌘" },
 ];
 
-function SectionEyebrow({ children }: { children: React.ReactNode }) {
+function SectionEyebrow({ children }: { children: ReactNode }) {
   return <p className="eyebrow"><span />{children}</p>;
 }
 
