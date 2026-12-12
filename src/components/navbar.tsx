@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 const links = [
-  { label: "Product", href: "#product" },
-  { label: "Features", href: "#features" },
-  { label: "Use cases", href: "#use-cases" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Product", href: "/products" },
+  { label: "Features", href: "/features" },
+  { label: "Use cases", href: "/use-cases" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 export function Navbar() {
@@ -25,7 +25,7 @@ export function Navbar() {
         ))}
       </nav>
 
-      <a className="header-cta" href="#contact">
+      <a className="header-cta" href="/contact">
         Get in touch <span aria-hidden="true">↗</span>
       </a>
 
