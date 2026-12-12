@@ -217,3 +217,39 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Inner pages */
+.inner-page { min-height: 100vh; background: var(--bg); }
+.inner-hero { min-height: 490px; background: radial-gradient(ellipse at 50% 100%, rgba(26, 105, 171, .22), transparent 58%), linear-gradient(180deg, #081525, #050a12); }
+.inner-hero-copy { width: min(var(--content), calc(100% - 64px)); margin: 0 auto; padding: 105px 0 90px; }
+.inner-hero-copy h1 { margin: 24px 0 18px; font-size: clamp(46px, 6vw, 76px); line-height: 1; letter-spacing: -.065em; font-weight: 550; }
+.inner-hero-copy h1 span { color: #75c5ff; }
+.inner-hero-copy > p:last-child { max-width: 530px; color: #9eafc2; font-size: 14px; line-height: 1.8; }
+.inner-content { width: min(var(--content), calc(100% - 64px)); margin: 0 auto; padding: 75px 0 115px; }
+.inner-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.inner-card { min-height: 220px; padding: 25px; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(155deg, rgba(17, 39, 62, .8), rgba(7, 16, 28, .5)); }
+.inner-card-number { color: #67baff; font-size: 9px; letter-spacing: .15em; }
+.inner-card h2 { margin: 48px 0 10px; font-size: 21px; font-weight: 500; letter-spacing: -.04em; }
+.inner-card p { margin: 0; color: #91a4b8; font-size: 12px; line-height: 1.8; }
+.pricing-panel, .contact-panel { padding: clamp(28px, 6vw, 65px); border: 1px solid var(--line); border-radius: 7px; background: radial-gradient(ellipse at 100% 0%, rgba(32, 119, 184, .16), transparent 55%), #091726; }
+.pricing-panel { text-align: center; }
+.pricing-panel .eyebrow { justify-content: center; }
+.pricing-panel h2, .contact-panel h2 { font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.055em; line-height: 1.05; font-weight: 500; }
+.pricing-panel > p:not(.eyebrow), .contact-panel p:not(.eyebrow) { max-width: 520px; margin: 18px auto 26px; color: #91a4b8; font-size: 13px; line-height: 1.8; }
+.contact-panel { display: flex; align-items: end; justify-content: space-between; gap: 30px; }
+.contact-panel p:not(.eyebrow) { margin-left: 0; }
+@media (max-width: 700px) {
+  .inner-hero { min-height: 390px; }
+  .inner-hero-copy, .inner-content { width: calc(100% - 40px); }
+  .inner-hero-copy { padding: 75px 0 60px; }
+  .inner-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .inner-card { min-height: 210px; padding: 16px; }
+  .inner-card h2 { margin-top: 38px; font-size: 18px; }
+  .inner-card p { font-size: 11px; }
+  .contact-panel { display: block; }
+  .contact-panel .button { margin-top: 10px; }
+}
+@media (max-width: 420px) {
+  .inner-grid { grid-template-columns: 1fr; }
+  .inner-card { min-height: 170px; }
+}
