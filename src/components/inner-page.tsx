@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 
 export function InnerPage({ eyebrow, title, accent, intro, children }: {
@@ -16,7 +17,7 @@ export function InnerPage({ eyebrow, title, accent, intro, children }: {
       </div>
       <div className="inner-content">{children}</div>
       <footer className="site-footer">
-        <a className="wordmark" href="/"><span className="brand-orb" />NEUTRON</a>
+        <Link className="wordmark" href="/"><span className="brand-orb" />NEUTRON</Link>
         <span>INTELLIGENCE, IN MOTION.</span>
         <span>© {new Date().getFullYear()} NEUTRON</span>
       </footer>
