@@ -5,7 +5,7 @@ export default function PricingPage() {
     <section className="pricing-panel">
       <p className="eyebrow"><span />LET’S FIND YOUR FIT</p>
       <h2>Tell us what you want<br />to move forward.</h2>
-      <p>Talk with our team about your use case and we'll help shape a practical starting point. Pricing details can be confirmed as the product offering is finalised.</p>
+      <p>Talk with our team about your use case and we&apos;ll help shape a practical starting point. Pricing details can be confirmed as the product offering is finalised.</p>
       <a className="button button-primary" href="/contact">Talk to our team ↗</a>
     </section>
   </InnerPage>;
