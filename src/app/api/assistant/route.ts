@@ -91,7 +91,9 @@ export async function POST(request: Request) {
 
   let payload: { message?: unknown; language?: unknown; history?: unknown };
   try {
-    payload = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 24_000) return responseError("Request is too large.", 413);
+    payload = JSON.parse(rawBody) as { message?: unknown; language?: unknown; history?: unknown };
   } catch {
     return responseError("Please send a valid message.", 400);
   }
