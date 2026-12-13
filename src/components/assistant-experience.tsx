@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 type Language = "te-IN" | "hi-IN" | "en-IN";
@@ -46,7 +47,7 @@ export function AssistantExperience() {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [speechAvailable, setSpeechAvailable] = useState(false);
+  const speechAvailable = typeof window !== "undefined" && Boolean((window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition);
   const bottomRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<RecognitionLike | null>(null);
 
@@ -142,14 +143,14 @@ export function AssistantExperience() {
   return (
     <main className="assistant-page">
       <header className="assistant-header">
-        <a className="assistant-brand" href="/" aria-label="NEUTRON home"><span className="brand-orb" />NEUTRON</a>
-        <a className="assistant-back" href="/">Back to home <span aria-hidden="true">↗</span></a>
+        <Link className="assistant-brand" href="/" aria-label="NEUTRON home"><span className="brand-orb" />NEUTRON</a>
+        <Link className="assistant-back" href="/">Back to home <span aria-hidden="true">↗</span></Link>
       </header>
 
       <section className="assistant-workspace" aria-label="NEUTRON personal assistant">
         <div className="assistant-intro">
           <span className="assistant-eyebrow"><i /> PERSONAL AI · EARLY ACCESS</span>
-          <h1>Just ask.<br /><span>We'll figure it out.</span></h1>
+          <h1>Just ask.<br /><span>We&apos;ll figure it out.</span></h1>
           <p>Speak naturally in your language. No prompts to learn. No complicated menus.</p>
           <label className="language-label" htmlFor="assistant-language">YOUR LANGUAGE</label>
           <select id="assistant-language" value={language} onChange={(event) => changeLanguage(event.target.value as Language)}>
