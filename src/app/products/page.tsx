@@ -40,7 +40,7 @@ export default function ProductsPage() {
       </section>
 
       <section className="product-showcase">
-        {products.map((product, index) => (
+        {products.map((product) => (
           <article className={`product-feature ${product.className}`} key={product.id}>
             <div className="product-feature-visual">
               <div className="product-visual-grid" />
