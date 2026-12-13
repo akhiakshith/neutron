@@ -22,7 +22,7 @@ async function runCloudflare(messages: { role: string; content: string }[]) {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !token) return null;
 
-  const model = process.env.CLOUDFLARE_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+  const model = process.env.CLOUDFLARE_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
   const upstream = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`,
     {
