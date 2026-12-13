@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Meet a smarter way to work. NEUTRON brings intelligent AI agents into the workflows that move your business forward.",
   applicationName: "NEUTRON",
-  keywords: ["AI agents", "workflow automation", "artificial intelligence", "automation"],
+  keywords: ["AI assistant", "Telugu AI", "voice assistant", "Indian languages", "artificial intelligence"],
   openGraph: {
     title: "NEUTRON — AI agents that automate your workflows",
     description: "Automate repetitive operations. Connect your tools. Keep everything moving.",
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <head><link rel="manifest" href="/manifest.webmanifest" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="NEUTRON" /><link rel="apple-touch-icon" href="/icon.svg" /></head>\n      <body>{children}</body>
     </html>
   );
 }
