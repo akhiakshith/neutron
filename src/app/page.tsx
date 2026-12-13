@@ -37,12 +37,12 @@ export default function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <SectionEyebrow>THE NEXT LAYER OF WORK</SectionEyebrow>
-            <h1 id="hero-title">AI agents that automate<br className="desktop-break" /> your <span>workflows.</span></h1>
+            <h1 id="hero-title">AI that understands<br className="desktop-break" /> <span>everyone.</span></h1>
             <p className="hero-description">
-              Automate repetitive operations, connect your tools, and keep everything moving faster — without the manual work.
+              A voice-first AI assistant for people and businesses. Start in Telugu, Hindi or English — just speak naturally.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Request a demo <span>↗</span></a>
+              <a className="button button-primary" href="/assistant">Try NEUTRON <span>↗</span></a>
               <a className="button button-quiet" href="#product">Explore the platform <span>↓</span></a>
             </div>
           </div>
