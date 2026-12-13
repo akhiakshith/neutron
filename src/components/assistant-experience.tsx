@@ -143,7 +143,7 @@ export function AssistantExperience() {
   return (
     <main className="assistant-page">
       <header className="assistant-header">
-        <Link className="assistant-brand" href="/" aria-label="NEUTRON home"><span className="brand-orb" />NEUTRON</a>
+        <Link className="assistant-brand" href="/" aria-label="NEUTRON home"><span className="brand-orb" />NEUTRON</Link>
         <Link className="assistant-back" href="/">Back to home <span aria-hidden="true">↗</span></Link>
       </header>
 
