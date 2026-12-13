@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 
 const products = [
@@ -67,7 +68,7 @@ export default function ProductsPage() {
         <h2>Ready to move<br /><em>something forward?</em></h2>
         <a className="button button-primary" href="/contact">Start a conversation <span>↗</span></a>
       </section>
-      <footer className="site-footer"><a className="wordmark" href="/"><span className="brand-orb" />NEUTRON</a><span>INTELLIGENCE, IN MOTION.</span><span>© {new Date().getFullYear()} NEUTRON</span></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/"><span className="brand-orb" />NEUTRON</Link><span>INTELLIGENCE, IN MOTION.</span><span>© {new Date().getFullYear()} NEUTRON</span></footer>
     </main>
   );
 }
