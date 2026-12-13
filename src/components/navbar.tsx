@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 const links = [
+  { label: "Personal AI", href: "/assistant" },
   { label: "Product", href: "/products" },
   { label: "Features", href: "/features" },
   { label: "Use cases", href: "/use-cases" },
@@ -26,7 +27,7 @@ export function Navbar() {
       </nav>
 
       <a className="header-cta" href="/contact">
-        Get in touch <span aria-hidden="true">↗</span>
+        Try NEUTRON <span aria-hidden="true">↗</span>
       </a>
 
       <button
