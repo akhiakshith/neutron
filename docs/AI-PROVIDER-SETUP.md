@@ -13,10 +13,10 @@ Cloudflare currently lists a free allocation of 10,000 Neurons per day. Requests
    - `AI_PROVIDER=cloudflare`
    - `CLOUDFLARE_ACCOUNT_ID`
    - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.1-8b-instruct`
+   - `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast`
 5. Redeploy the Production deployment.
 
-Use a dedicated token with only the Workers AI permissions needed for inference. Cloudflare's current REST API guide documents the required token setup. Never put this token in client-side code, commit it to Git, or send it in chat.
+Use a dedicated token scoped to the NEUTRON Cloudflare account with Workers AI - Read and Workers AI - Edit permissions, as required by Cloudflare's current REST API setup guide. Cloudflare's current REST API guide documents the required token setup. Never put this token in client-side code, commit it to Git, or send it in chat.
 
 Cloudflare states that standard Workers AI inference requests are not retained after processing and that Customer Content is not used to train AI models. Stateful features, application logging, and other integrations can change data handling; review [Cloudflare's data-usage terms](https://developers.cloudflare.com/workers-ai/platform/data-usage/).
 
