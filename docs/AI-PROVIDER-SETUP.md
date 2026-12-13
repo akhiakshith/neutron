@@ -13,7 +13,7 @@ Cloudflare currently lists a free allocation of 10,000 Neurons per day. Requests
    - `AI_PROVIDER=cloudflare`
    - `CLOUDFLARE_ACCOUNT_ID`
    - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+   - `CLOUDFLARE_AI_MODEL=@cf/meta/llama-3.1-8b-instruct`
 5. Redeploy the Production deployment.
 
 Use a dedicated token with only the Workers AI permissions needed for inference. Cloudflare's current REST API guide documents the required token setup. Never put this token in client-side code, commit it to Git, or send it in chat.
