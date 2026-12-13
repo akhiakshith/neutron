@@ -8,56 +8,99 @@ const languageNames: Record<string, string> = {
   "hi-IN": "Hindi",
   "en-IN": "Indian English",
 };
+const jsonHeaders = {
+  "Cache-Control": "no-store, max-age=0",
+  "X-Content-Type-Options": "nosniff",
+};
 
-const jsonHeaders = { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" };
+function responseError(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: jsonHeaders });
+}
+
+async function runCloudflare(messages: { role: string; content: string }[]) {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !token) return null;
+
+  const model = process.env.CLOUDFLARE_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+  const upstream = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages, max_tokens: 700, temperature: 0.6 }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    },
+  );
+  const data = await upstream.json();
+  if (!upstream.ok || data.success === false) {
+    throw new Error("The free AI provider could not complete this request. Check its quota and configuration.");
+  }
+  const answer = data.result?.response ?? data.result?.choices?.[0]?.message?.content;
+  return typeof answer === "string" ? answer.trim() : "";
+}
+
+async function runGemini(messages: { role: string; content: string }[]) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const contents = messages.filter((item) => item.role !== "system").map((item) => ({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{ text: item.content }],
+  }));
+  const systemInstruction = messages.find((item) => item.role === "system")?.content;
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction || "You are NEUTRON, a helpful assistant." }] },
+        contents,
+        generationConfig: { temperature: 0.6, maxOutputTokens: 700 },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    },
+  );
+  const data = await upstream.json();
+  if (!upstream.ok) {
+    throw new Error("The configured AI provider could not complete this request. Check its quota and configuration.");
+  }
+  return data.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("").trim() || "";
+}
 
 export async function POST(request: Request) {
   const requestOrigin = request.headers.get("origin");
   const requestHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
   if (requestOrigin && requestHost) {
     try {
-      if (new URL(requestOrigin).host !== requestHost) {
-        return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403, headers: jsonHeaders });
-      }
+      if (new URL(requestOrigin).host !== requestHost) return responseError("Request origin is not allowed.", 403);
     } catch {
-      return NextResponse.json({ error: "Invalid request origin." }, { status: 403, headers: jsonHeaders });
+      return responseError("Invalid request origin.", 403);
     }
   }
 
-  const contentType = request.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
-    return NextResponse.json({ error: "Content-Type must be application/json." }, { status: 415, headers: jsonHeaders });
+  if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
+    return responseError("Content-Type must be application/json.", 415);
   }
   const declaredLength = Number(request.headers.get("content-length") || 0);
-  if (declaredLength > 24_000) {
-    return NextResponse.json({ error: "Request is too large." }, { status: 413, headers: jsonHeaders });
-  }
+  if (declaredLength > 24_000) return responseError("Request is too large.", 413);
 
   let payload: { message?: unknown; language?: unknown; history?: unknown };
   try {
     payload = await request.json();
   } catch {
-    return NextResponse.json({ error: "Please send a valid message." }, { status: 400, headers: jsonHeaders });
+    return responseError("Please send a valid message.", 400);
   }
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: jsonHeaders });
-  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return responseError("Invalid request body.", 400);
 
   const message = typeof payload.message === "string" ? payload.message.trim() : "";
   const language = typeof payload.language === "string" ? payload.language : "te-IN";
-  if (!message || message.length > 4000) {
-    return NextResponse.json({ error: "Your message must be between 1 and 4,000 characters." }, { status: 400, headers: jsonHeaders });
-  }
-  if (!Object.hasOwn(languageNames, language)) {
-    return NextResponse.json({ error: "Please choose Telugu, Hindi or English." }, { status: 400, headers: jsonHeaders });
-  }
-
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({
-      error: "The AI engine isn't connected yet. Voice capture and spoken playback are available in supported browsers, but intelligent replies need an AI provider key. NEUTRON has not sent your message to an AI service.",
-    }, { status: 503, headers: jsonHeaders });
-  }
+  if (!message || message.length > 4000) return responseError("Your message must be between 1 and 4,000 characters.", 400);
+  if (!Object.hasOwn(languageNames, language)) return responseError("Please choose Telugu, Hindi or English.", 400);
 
   const rawHistory = Array.isArray(payload.history) ? payload.history.slice(-8) : [];
   const history: HistoryItem[] = rawHistory.flatMap((item): HistoryItem[] => {
@@ -67,36 +110,32 @@ export async function POST(request: Request) {
     return [{ role: candidate.role, content: candidate.content.slice(0, 1500) }];
   });
 
+  const messages = [
+    {
+      role: "system",
+      content: `You are NEUTRON, a friendly, accessible AI assistant. Respond in ${languageNames[language]}. Use simple, respectful language, explain unfamiliar ideas clearly, and adapt to the user's apparent level without being patronising. If the user writes in another language, follow their language when appropriate. Never claim to perform actions you have not performed. Be clear about uncertainty and advise human help for high-stakes medical, legal, financial or safety matters. Do not ask for unnecessary personal information.`,
+    },
+    ...history,
+    { role: "user", content: message },
+  ];
+
+  const provider = process.env.AI_PROVIDER || "cloudflare";
+  if (provider !== "cloudflare" && provider !== "gemini") return responseError("AI_PROVIDER must be cloudflare or gemini.", 500);
+
   try {
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are NEUTRON, a friendly, accessible AI assistant. Respond in ${languageNames[language]}. Use simple, respectful language, explain unfamiliar ideas clearly, and adapt to the user's apparent level without being patronising. If the user writes in another language, follow their language when appropriate. Never claim to perform actions you have not performed. Be clear about uncertainty and advise human help for high-stakes medical, legal, financial or safety matters. Do not ask for unnecessary personal information.`,
-          },
-          ...history,
-          { role: "user", content: message },
-        ],
-        temperature: 0.6,
-        max_tokens: 700,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
-    });
-    const data = await upstream.json();
-    if (!upstream.ok) {
-      return NextResponse.json({ error: "The AI service couldn't complete that request. Please try again later." }, { status: 502, headers: jsonHeaders });
+    const answer = provider === "cloudflare" ? await runCloudflare(messages) : await runGemini(messages);
+    if (answer === null) {
+      return responseError(
+        provider === "cloudflare"
+          ? "NEUTRON's free AI engine is not connected yet. Add the Cloudflare account ID and API token in the server environment. Your message was not sent to an AI provider."
+          : "NEUTRON's Gemini engine is not connected yet. Add the Gemini API key in the server environment. Your message was not sent to an AI provider.",
+        503,
+      );
     }
-    const answer = data.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) {
-      return NextResponse.json({ error: "The AI service returned an empty answer. Please try again." }, { status: 502, headers: jsonHeaders });
-    }
-    return NextResponse.json({ answer: answer.trim() }, { headers: jsonHeaders });
-  } catch {
-    return NextResponse.json({ error: "NEUTRON couldn't reach its AI service. Please check your connection and try again." }, { status: 502, headers: jsonHeaders });
+    if (!answer) return responseError("The AI provider returned an empty answer. Please try again.", 502);
+    return NextResponse.json({ answer }, { headers: jsonHeaders });
+  } catch (error) {
+    const messageText = error instanceof Error ? error.message : "NEUTRON could not reach its AI provider.";
+    return responseError(messageText, 502);
   }
 }
