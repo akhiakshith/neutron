@@ -3,6 +3,22 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 type Language = "te-IN" | "hi-IN" | "en-IN";
+
+type SpeechResultEvent = { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type SpeechErrorEvent = { error: string };
+type RecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: ((event: SpeechErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type RecognitionConstructor = new () => RecognitionLike;
+type SpeechWindow = Window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
 type Message = { role: "user" | "assistant"; content: string };
 
 const languages: { value: Language; label: string; native: string }[] = [
@@ -32,9 +48,10 @@ export function AssistantExperience() {
   const [notice, setNotice] = useState("");
   const [speechAvailable, setSpeechAvailable] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<RecognitionLike | null>(null);
 
   useEffect(() => {
-    setSpeechAvailable(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
+    setSpeechAvailable(Boolean((window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition));
   }, []);
 
   useEffect(() => {
@@ -54,29 +71,31 @@ export function AssistantExperience() {
   }
 
   function startListening() {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechWindow = window as SpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
       setNotice("Voice input is not supported in this browser. Please use the message box, or try a supported browser.");
       return;
     }
     setNotice("");
     const recognition = new Recognition();
+    recognitionRef.current = recognition;
     recognition.lang = recognitionLocales[language];
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.onstart = () => setListening(true);
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
+    recognition.onresult = (event: SpeechResultEvent) => {
       let transcript = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         transcript += event.results[i][0].transcript;
       }
       setInput(transcript);
     };
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+    recognition.onerror = (event: SpeechErrorEvent) => {
       setNotice(event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access in your browser settings." : "I couldn't hear that clearly. Please try again or type your message.");
       setListening(false);
     };
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => { setListening(false); recognitionRef.current = null; };
     try {
       recognition.start();
     } catch {
@@ -168,8 +187,8 @@ export function AssistantExperience() {
           </div>
 
           <div className="assistant-compose">
-            <button type="button" className={`voice-button ${listening ? "is-listening" : ""}`} onClick={listening ? undefined : startListening} disabled={busy} aria-label="Start voice input">
-              <span className="voice-rings" /><span className="voice-icon">●</span>
+            <button type="button" className={`voice-button ${listening ? "is-listening" : ""}`} onClick={() => listening ? recognitionRef.current?.stop() : startListening()} disabled={busy} aria-label="Start voice input">
+              <span className="voice-rings" /><span className="voice-icon">{listening ? "■" : "●"}</span>
             </button>
             <div className="voice-caption">{listening ? "Listening… speak now" : speechAvailable ? "Tap to speak" : "Voice input may not be supported here"}</div>
             <form onSubmit={sendMessage} className="assistant-input-row">
