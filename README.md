@@ -1,6 +1,9 @@
 # NEUTRON
 
-A premium AI startup website inspired by the supplied visual reference.
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-111111?style=for-the-badge&logo=google-chrome&logoColor=white)](https://akshith-portfolio-tau.vercel.app)
+
+NEUTRON is a voice-first AI product concept and presentation website, built as a responsive Next.js application. The current repository describes the product experience and its planned capabilities; connect the relevant AI, email and CRM services before treating the assistant or contact flows as production integrations.
 
 ## Stack
 - Next.js 16 App Router
