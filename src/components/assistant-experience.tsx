@@ -47,13 +47,8 @@ export function AssistantExperience() {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [speechAvailable, setSpeechAvailable] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<RecognitionLike | null>(null);
-
-  useEffect(() => {
-    setSpeechAvailable(Boolean((window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition));
-  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -191,7 +186,7 @@ export function AssistantExperience() {
             <button type="button" className={`voice-button ${listening ? "is-listening" : ""}`} onClick={() => listening ? recognitionRef.current?.stop() : startListening()} disabled={busy} aria-label="Start voice input">
               <span className="voice-rings" /><span className="voice-icon">{listening ? "■" : "●"}</span>
             </button>
-            <div className="voice-caption">{listening ? "Listening… speak now" : speechAvailable ? "Tap to speak" : "Voice input may not be supported here"}</div>
+            <div className="voice-caption">{listening ? "Listening… speak now" : "Tap to speak · browser support required"}</div>
             <form onSubmit={sendMessage} className="assistant-input-row">
               <input value={input} onChange={(event) => setInput(event.target.value)} placeholder={language === "te-IN" ? "ఇక్కడ టైప్ చేయండి…" : language === "hi-IN" ? "यहाँ लिखें…" : "Type or use your voice…"} aria-label="Your message" maxLength={4000} />
               <button type="submit" disabled={!input.trim() || busy} aria-label="Send message">↑</button>
