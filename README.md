@@ -1,5 +1,9 @@
 # NEUTRON
 
+[**Open the live website**](https://neutron-chi.vercel.app)
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-111111?style=for-the-badge&logo=google-chrome&logoColor=white)](https://akshith-portfolio-tau.vercel.app)
+
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-111111?style=for-the-badge&logo=google-chrome&logoColor=white)](https://akshith-portfolio-tau.vercel.app)
 
