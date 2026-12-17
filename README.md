@@ -1,6 +1,6 @@
 # NEUTRON
 
-[Open the live website](https://neutron-chi.vercel.app) · [Visit my portfolio](https://akshith-portfolio-tau.vercel.app) · [Source code](https://github.com/akhiakshith/neutron)
+[Open the live website](https://neutron-git-main-akhiakshiths-projects.vercel.app) · [Visit my portfolio](https://akshith-portfolio-tau.vercel.app) · [Source code](https://github.com/akhiakshith/neutron)
 
 NEUTRON is a responsive, voice-first AI product concept built with Next.js and TypeScript. The repository contains the product website and an assistant API route with configurable Cloudflare Workers AI or Gemini providers. The assistant requires the selected provider's credentials in the server environment before it can generate responses.
 
