@@ -111,7 +111,7 @@ export async function POST(request: Request) {
   }
 
   const requestOrigin = request.headers.get("origin");
-  const requestHost = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").toLowerCase();
+  const requestHost = (request.headers.get("host") || "").toLowerCase();
   if (requestOrigin) {
     try {
       const origin = new URL(requestOrigin);
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
+  if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return responseError("Content-Type must be application/json.", 415);
   }
   const declaredLength = Number(request.headers.get("content-length") || 0);
