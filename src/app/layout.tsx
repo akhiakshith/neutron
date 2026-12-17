@@ -23,7 +23,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head><link rel="manifest" href="/manifest.webmanifest" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="NEUTRON" /><link rel="apple-touch-icon" href="/icon.svg" /></head>\n      <body>{children}</body>
+      <head><link rel="manifest" href="/manifest.webmanifest" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="NEUTRON" /><link rel="apple-touch-icon" href="/icon.svg" /></head>
+      <body>{children}</body>
     </html>
   );
 }
