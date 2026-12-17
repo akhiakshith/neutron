@@ -30,6 +30,11 @@ function checkRateLimit(request: Request) {
       for (const [key, value] of requestCounts) {
         if (value.resetAt <= now) requestCounts.delete(key);
       }
+      while (requestCounts.size > 5_000) {
+        const oldestKey = requestCounts.keys().next().value;
+        if (oldestKey === undefined) break;
+        requestCounts.delete(oldestKey);
+      }
     }
     return { allowed: true, retryAfter: 0 };
   }
