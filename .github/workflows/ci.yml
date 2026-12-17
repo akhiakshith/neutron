@@ -25,3 +25,7 @@ jobs:
         run: npm run typecheck
       - name: Build application
         run: npm run build
+      - name: Start production server and run security smoke tests
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/neutron-next.log 2>&1 &
+          node scripts/security-smoke.mjs
