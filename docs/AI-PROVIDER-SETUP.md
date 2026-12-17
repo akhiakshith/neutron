@@ -29,6 +29,8 @@ To use Gemini instead, set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionall
 - The free quota is not unlimited and may change.
 - No automatic paid fallback is configured.
 - The assistant does not save conversation history in the app; history is held in the current page session and sent to the selected provider only when the user submits a message.
-- The API currently applies a best-effort per-serverless-instance limit of 20 requests per minute per detected client IP. Serverless instances do not share this counter, so it is not distributed abuse protection and must not be treated as a hard quota or DDoS defense.
-- Before public launch, add a distributed rate limiter and bot protection at the edge, run end-to-end security tests, review model licenses and provider terms, and commission an independent security assessment for sensitive/business use.
+- The application route has a best-effort per-instance limit of 20 requests per minute. This is only a fallback for local/single-instance operation.
+- The Vercel production firewall is enabled with a WAF rule limiting `POST /api/assistant` to 20 requests per IP per 60-second fixed window, plus the Bot Protection managed ruleset in challenge mode. WAF counters are region-scoped and can collectively exceed the configured per-region limit when traffic is served in multiple regions; monitor usage and tune thresholds against legitimate traffic.
+- GitHub Actions now builds the production app and runs smoke checks for fresh nonce CSP, security headers, key routes, the PWA manifest, origin validation, malformed/oversized requests and the local fallback limiter. These are regression checks, not a penetration test.
+- Before handling sensitive business data, add an independent security assessment and verify the provider, hosting and legal/privacy requirements for the intended market.
 - Read the in-product privacy notice at `/privacy` before submitting messages. Browser speech recognition may be processed by the browser or operating-system speech provider; submitted transcript text is sent to the configured AI provider.
