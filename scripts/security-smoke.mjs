@@ -66,6 +66,9 @@ if (forbidden.status !== 403) throw new Error(`Cross-origin request returned ${f
 const unsupported = await post({ "content-type": "text/plain" });
 if (unsupported.status !== 415) throw new Error(`Unsupported content type returned ${unsupported.status}`);
 
+const invalidJsonMime = await post({ "content-type": "application/jsonp" });
+if (invalidJsonMime.status !== 415) throw new Error(`Invalid JSON MIME type returned ${invalidJsonMime.status}`);
+
 const malformed = await post({ "content-type": "application/json" }, "{");
 if (malformed.status !== 400) throw new Error(`Malformed JSON returned ${malformed.status}`);
 
