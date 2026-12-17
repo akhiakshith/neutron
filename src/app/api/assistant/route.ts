@@ -13,6 +13,33 @@ const jsonHeaders = {
   "X-Content-Type-Options": "nosniff",
 };
 
+// Best-effort per-instance abuse control. Serverless instances do not share this
+// state; configure a distributed limiter before opening the API to public traffic.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const requestCounts = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(request: Request) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientIp = request.headers.get("x-real-ip") || forwardedFor?.split(",")[0]?.trim() || "unknown";
+  const now = Date.now();
+  const current = requestCounts.get(clientIp);
+  if (!current || current.resetAt <= now) {
+    requestCounts.set(clientIp, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    if (requestCounts.size > 5_000) {
+      for (const [key, value] of requestCounts) {
+        if (value.resetAt <= now) requestCounts.delete(key);
+      }
+    }
+    return { allowed: true, retryAfter: 0 };
+  }
+  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((current.resetAt - now) / 1000)) };
+  }
+  current.count += 1;
+  return { allowed: true, retryAfter: 0 };
+}
+
 function responseError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: jsonHeaders });
 }
@@ -73,14 +100,37 @@ async function runGemini(messages: { role: string; content: string }[]) {
 }
 
 export async function POST(request: Request) {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return responseError("Cross-site requests are not allowed.", 403);
+  }
+
   const requestOrigin = request.headers.get("origin");
-  const requestHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const requestHost = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").toLowerCase();
+  if (requestOrigin) {
+    try {
+      const origin = new URL(requestOrigin);
+      if (!requestHost || origin.host.toLowerCase() !== requestHost || !["https:", "http:"].includes(origin.protocol)) {
+        return responseError("Request origin is not allowed.", 403);
+      }
+    } catch {
+      return responseError("Invalid request origin.", 403);
+    }
+  }
   if (requestOrigin && requestHost) {
     try {
       if (new URL(requestOrigin).host !== requestHost) return responseError("Request origin is not allowed.", 403);
     } catch {
       return responseError("Invalid request origin.", 403);
     }
+  }
+
+  const rateLimit = checkRateLimit(request);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait before trying again." },
+      { status: 429, headers: { ...jsonHeaders, "Retry-After": String(rateLimit.retryAfter) } },
+    );
   }
 
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
