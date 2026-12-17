@@ -29,4 +29,6 @@ To use Gemini instead, set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionall
 - The free quota is not unlimited and may change.
 - No automatic paid fallback is configured.
 - The assistant does not save conversation history in the app; history is held in the current page session and sent to the selected provider only when the user submits a message.
-- This is not a completed security audit. Before public launch, add distributed rate limiting and bot protection, run end-to-end security tests, review model licenses and provider terms, and commission an independent security assessment for sensitive/business use.
+- The API currently applies a best-effort per-serverless-instance limit of 20 requests per minute per detected client IP. Serverless instances do not share this counter, so it is not distributed abuse protection and must not be treated as a hard quota or DDoS defense.
+- Before public launch, add a distributed rate limiter and bot protection at the edge, run end-to-end security tests, review model licenses and provider terms, and commission an independent security assessment for sensitive/business use.
+- Read the in-product privacy notice at `/privacy` before submitting messages. Browser speech recognition may be processed by the browser or operating-system speech provider; submitted transcript text is sent to the configured AI provider.
