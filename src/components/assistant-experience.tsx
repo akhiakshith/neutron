@@ -196,6 +196,7 @@ export function AssistantExperience() {
         </section>
         {notice && <div className="assistant-notice" role="status">{notice}</div>}
         <p className="assistant-footnote">NEUTRON EARLY ACCESS <span>·</span> BUILT TO UNDERSTAND YOU</p>
+        <p className="assistant-footnote"><Link href="/privacy">Privacy & data</Link> <span>·</span> Avoid sharing sensitive information</p>
       </section>
     </main>
   );
