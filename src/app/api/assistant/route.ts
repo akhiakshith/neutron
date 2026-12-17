@@ -122,14 +122,6 @@ export async function POST(request: Request) {
       return responseError("Invalid request origin.", 403);
     }
   }
-  if (requestOrigin && requestHost) {
-    try {
-      if (new URL(requestOrigin).host !== requestHost) return responseError("Request origin is not allowed.", 403);
-    } catch {
-      return responseError("Invalid request origin.", 403);
-    }
-  }
-
   const rateLimit = checkRateLimit(request);
   if (!rateLimit.allowed) {
     return NextResponse.json(
